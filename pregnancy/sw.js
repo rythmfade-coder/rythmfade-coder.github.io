@@ -1,5 +1,5 @@
 // Keeps the tracker working offline. Bump VERSION when you change the app.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
   'fonts/figtree-latin-400-normal.woff2', 'fonts/figtree-latin-500-normal.woff2', 'fonts/figtree-latin-600-normal.woff2',
   'fonts/figtree-latin-700-normal.woff2', 'fonts/young-serif-latin-400-normal.woff2'];

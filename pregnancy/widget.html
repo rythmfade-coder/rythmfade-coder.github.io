@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tracker Widget</title>
+<meta name="theme-color" content="#7a1f47">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Figtree;font-weight:400;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:600;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Young Serif";font-weight:400;src:url(fonts/young-serif-latin-400-normal.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#fff;--ink:#2a1320;--berry:#9b2c5a;--soft:#fdf1f4;--line:#efdde4;--mute:#735a66}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#160b11;--ink:#f7e9ef;--berry:#ee8cb4;--soft:#211219;--line:#3b2431;--mute:#bda4af}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif}
+header{background:#7a1f47;color:#fff4f7;padding:max(28px,calc(env(safe-area-inset-top) + 16px)) max(5vw,18px) 28px}
+header a{color:#fff4f7}
+h1{font:400 clamp(32px,8vw,44px)/1.05 "Young Serif",Georgia,serif;margin:10px 0 6px;letter-spacing:-.02em}
+main{max-width:680px;margin:0 auto;padding:24px max(5vw,18px) calc(48px + env(safe-area-inset-bottom))}
+ol{padding-left:1.3em;margin:0}
+li{margin:0 0 14px}
+b{font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:600 17px Figtree,sans-serif;min-height:50px;padding:0 22px;border-radius:25px;border:0;background:var(--berry);color:var(--bg);text-decoration:none;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 26px}
+.note{font-size:15px;color:var(--mute)}
+details{margin-top:24px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--soft)}
+summary{font-weight:600;cursor:pointer}
+pre{overflow-x:auto;font-size:12px;line-height:1.4;max-height:50vh;white-space:pre}
+#ok{font-weight:600;color:var(--berry);min-height:1.5em}
+</style>
+</head>
+<body>
+<header>
+ <a href="./">← Back to the tracker</a>
+ <h1>Home screen widget</h1>
+ <p style="margin:0;opacity:.85">Weeks, days to go and baby's size, on your Home Screen or Lock Screen.</p>
+</header>
+<main>
+ <p>iPhone widgets need an app, so this one runs in <b>Scriptable</b>, a free app for making your own widgets. Your due date stays on your phone.</p>
+ <div class="row">
+  <a class="btn alt" href="https://apps.apple.com/us/app/scriptable/id1405459188">1. Get Scriptable</a>
+  <button class="btn" id="copy">2. Copy widget code</button>
+ </div>
+ <p id="ok" role="status"></p>
+ <ol>
+  <li>Install <b>Scriptable</b> from the App Store and open it once.</li>
+  <li>Tap <b>Copy widget code</b> above.</li>
+  <li>In Scriptable, tap <b>+</b> (top right), then long-press the empty page and tap <b>Paste</b>.</li>
+  <li>Tap the title at the top, rename it <b>Pregnancy</b>, then tap <b>Done</b>.</li>
+  <li>Tap the script to run it once and type your due date (like <b>2027-03-22</b>). You'll see a preview of the widget.</li>
+  <li><b>Home Screen:</b> long-press an empty spot, tap <b>Edit</b>, then <b>Add Widget</b>, choose <b>Scriptable</b>, pick a size and tap <b>Add Widget</b>. Tap the new widget, set <b>Script</b> to <b>Pregnancy</b>, and tap outside to finish.</li>
+  <li><b>Lock Screen:</b> long-press the Lock Screen, tap <b>Customize</b>, then <b>Lock Screen</b>, tap the widget area, add <b>Scriptable</b>, tap it and choose <b>Pregnancy</b>.</li>
+ </ol>
+ <p class="note">Tapping the widget opens your tracker. It updates itself each night. If your due date changes, run the script in Scriptable again and enter the new date.</p>
+ <details><summary>See the widget code</summary><pre id="code">Loading…</pre></details>
+</main>
+<script>
+{
+let code='';
+const pre=document.getElementById('code'),ok=document.getElementById('ok');
+fetch('widget.js').then(r=>r.text()).then(t=>{code=t;pre.textContent=t}).catch(()=>{pre.textContent='Couldn\'t load the code. Check your connection and reload.'});
+document.getElementById('copy').addEventListener('click',async()=>{
+ if(!code){ok.textContent='Still loading, try again in a second.';return}
+ try{await navigator.clipboard.writeText(code);ok.textContent='Copied. Now open Scriptable and paste it into a new script.'}
+ catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);document.querySelector('details').open=true;ok.textContent='Tap Copy on the highlighted code.'}
+});
+}
+</script>
+</body>
+</html>
