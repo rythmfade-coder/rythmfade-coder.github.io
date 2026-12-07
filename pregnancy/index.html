@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>Pregnancy Tracker</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pregnancy">
+<meta name="theme-color" content="#7a1f47">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Young Serif";font-weight:400;font-display:swap;src:url(fonts/young-serif-latin-400-normal.woff2) format("woff2")}
+/* VOICE everyday and tender: calm, warm, few hues, generous air
+   IDEA a maternity record card: one ring of forty weeks you fill as you go
+   PICTURE large 40-segment week ring, trimesters in three peach tones, today glowing
+   COLOUR deep berry hero field, white ground, peach ring, sage accent for done
+   TYPE Young Serif display + Figtree text
+   LAYOUT laptop: ring left, due date/size facts right; phone: title, ring, facts, then tabs */
+:root{color-scheme:light;--warn:#8a4b00;--errc:#b3122e;--bg:#ffffff;--ink:#2a1320;--hero:#7a1f47;--hink:#fff4f7;--berry:#9b2c5a;--peach:#ffe1d3;--soft:#fdf1f4;--sage:#2d7a67;--mute:#735a66;--line:#efdde4;--card:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--warn:#ffc38a;--errc:#ff8a9a;--bg:#160b11;--ink:#f7e9ef;--hero:#2c1221;--berry:#ee8cb4;--peach:#43222f;--soft:#211219;--sage:#86d3bd;--mute:#bda4af;--line:#3b2431;--card:#1d0f17}}
+:root[data-theme=dark]{color-scheme:dark;--warn:#ffc38a;--errc:#ff8a9a;--bg:#160b11;--ink:#f7e9ef;--hero:#2c1221;--berry:#ee8cb4;--peach:#43222f;--soft:#211219;--sage:#86d3bd;--mute:#bda4af;--line:#3b2431;--card:#1d0f17}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.05}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+main.band{background:var(--bg)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--hero);color:var(--hink);padding-top:max(clamp(24px,4vw,56px),calc(env(safe-area-inset-top,0px) + 12px))}
+html{background:var(--hero)}
+body{padding-bottom:env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.tap,.btn,.chip,.tab{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);min-height:44px}
+.sw input{width:22px;height:22px;min-height:0;accent-color:var(--berry)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.top h1{font-size:clamp(32px,5vw,46px);margin:0}
+.save{font-size:13px;opacity:.8}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.ring{position:relative;max-width:440px;width:100%;margin:0 auto;aspect-ratio:1}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.mid b{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:clamp(48px,10vw,84px);line-height:1}
+.mid span{font-size:16px;opacity:.85}
+.facts{display:grid;gap:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:14px 20px}
+.stats.three{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:480px){.stats.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stats.three .stat:first-child{grid-column:1/-1}}
+.stat{border-top:1px solid rgba(255,255,255,.28);padding-top:10px}
+.stat small{display:block;font-size:14px;opacity:.8}
+.stat strong{display:block;font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:clamp(22px,2.6vw,30px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tri{display:grid;grid-template-columns:13fr 14fr 13fr;gap:4px}
+.tri div{height:10px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.tri i{display:block;height:100%;background:#ffb394}
+.trilab{display:grid;grid-template-columns:13fr 14fr 13fr;gap:4px;font-size:13px;opacity:.85;margin-top:6px}
+.size{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.size svg{width:64px;height:64px}
+.size h3{margin:0 0 2px;font-size:19px}
+.size p{margin:0;font-size:15px;opacity:.9}
+.btn{font:600 15px/1 Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--berry)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible,.chip:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.btn.pri{background:var(--berry);border-color:var(--berry);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--hink);border-color:rgba(255,255,255,.4)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.note{font-size:14px;color:var(--mute)}
+.hero .note{color:var(--hink);opacity:.8}
+.hero .dates .note{color:var(--mute);opacity:1}
+.sample{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--peach);color:var(--ink);border-radius:14px;padding:10px 16px;margin-bottom:18px;font-size:15px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:18px}
+.dates{margin-top:18px;color:var(--ink)}
+.err{margin:10px 0 0;color:var(--errc);font-weight:600}
+.err.warnmsg{color:var(--warn)}
+.check{margin:0;font-size:15px;border-radius:12px;padding:10px 14px;background:rgba(255,255,255,.08)}
+.check.warn{background:#ffe1d3;color:#5a1530}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+input,select,textarea{font:16px Figtree,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+textarea{min-height:72px;width:100%;resize:vertical}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:24px;scrollbar-width:none}
+.tab{flex:none;font:600 15px Figtree,sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:12px 14px;min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{color:var(--berry);border-color:var(--berry)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.item h4{margin:0;font-size:16px}
+.item .meta{font-size:14px;color:var(--mute)}
+.item p{margin:4px 0 0;grid-column:1/-1}
+.x{background:none;border:0;color:var(--mute);font-size:20px;width:36px;height:36px;border-radius:18px;cursor:pointer}
+.x:hover{background:var(--soft);color:var(--berry)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 14px Figtree,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:var(--bg)}
+.tag{display:inline-block;font-size:13px;background:var(--soft);border-radius:10px;padding:1px 8px;margin:4px 4px 0 0}
+.fig{position:relative;min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.big{display:grid;place-items:center;gap:10px;text-align:center}
+.tap{width:min(220px,60vw);aspect-ratio:1;border-radius:50%;border:0;background:var(--berry);color:var(--bg);font:400 clamp(36px,8vw,52px)/1 "Young Serif",Georgia,serif;cursor:pointer;box-shadow:0 0 0 10px var(--peach)}
+.tap.on{background:var(--sage)}
+.tap small{display:block;font:600 15px Figtree,sans-serif;margin-top:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ms li{display:grid;grid-template-columns:7.5em 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ms .when{font-weight:700;white-space:nowrap}
+.ms .done{color:var(--mute)}
+.ms .done h4::before{content:"✓ ";color:var(--sage)}
+.ms .now{background:var(--soft);border-radius:12px;padding-inline:12px}
+.ms h4{margin:0;font-size:16px}
+.ms p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:24px;display:none;gap:12px;align-items:center;z-index:9;font-size:15px}
+.toast.show{display:flex}
+.toast button{background:none;border:0;color:var(--bg);font:700 15px Figtree,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px}
+footer{font-size:13px;color:var(--mute)}
+@keyframes glow{50%{opacity:.45}}
+.cur{animation:glow 2.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.cur{animation:none}}
+@media(max-width:760px){.grid,.two{grid-template-columns:minmax(0,1fr)}.ring{max-width:340px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.ms li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="hero band">
+ <div class="wrap">
+  <div class="top"><h1>Pregnancy Tracker</h1><div class="row" style="align-items:center"><span class="save" id="save">Saved on this device</span><button class="btn ghost sm" id="editDates">Edit dates</button></div></div>
+  <div class="sample" id="sampleBar" hidden><span id="sampleT">You're looking at sample data. Set your own dates to start your record.</span><button class="btn sm" id="fresh">Start my own</button></div>
+  <div class="panel dates" id="datesPanel" hidden>
+   <form id="datesForm" class="row">
+    <label>First day of last period *<input type="date" id="lmp" required></label>
+    <label>Cycle length (days)<input type="number" id="cycle" min="20" max="45" style="width:7em"></label>
+    <label>Due date from your provider *<input type="date" id="due" required></label>
+    <label>Weight unit<select id="unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
+    <label class="sw"><input type="checkbox" id="remind"> Reminders for appointments and each new week</label>
+    <button class="btn pri" type="submit">Done</button>
+   </form>
+   <p class="err" id="dErr" role="alert" hidden></p>
+   <p class="note" style="margin:10px 0 0">Both dates are required, and changes apply as you make them. Weeks are counted from your due date, which is often adjusted by an early ultrasound; your last period is used to double-check it.</p>
+  </div>
+  <div class="grid">
+   <div class="ring" id="ring"><svg viewBox="0 0 200 200" id="ringSvg" aria-hidden="true"></svg><div class="mid"><b id="wk">–</b><span id="wkSub"></span></div></div>
+   <div class="facts">
+    <div class="stats three">
+     <div class="stat"><small>Due date</small><strong id="dueOut">–</strong></div>
+     <div class="stat"><small>Days to go</small><strong id="togo">–</strong></div>
+     <div class="stat"><small>Progress</small><strong id="pct">–</strong></div>
+    </div>
+    <div><div class="tri" id="tri"><div><i></i></div><div><i></i></div><div><i></i></div></div><div class="trilab"><span>1st trimester</span><span>2nd (wk 14)</span><span>3rd (wk 28)</span></div></div>
+    <div class="size"><svg viewBox="0 0 64 64" id="fruit"></svg><div><h3 id="sizeH"></h3><p id="sizeP"></p></div></div>
+    <p class="check" id="check" hidden></p>
+    <p class="note" id="devNote" style="margin:0"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<main class="band"><div class="wrap">
+ <nav class="tabs" role="tablist" id="tabs"></nav>
+ <div id="view"></div>
+ <footer style="margin-top:40px">Everything you enter stays on this device; nothing is sent anywhere. Add it to your Home Screen so iPhone keeps your data. Sizes and lengths are approximate averages. This tracker is for your own notes and isn't medical advice; follow your provider's guidance and call them about anything that worries you.</footer>
+</div></main>
+<div class="toast" id="toast"><span id="toastT"></span><button id="undo">Undo</button></div>
+
+<script>
+{
+const DAY=864e5,$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return Date.UTC(y,m-1,d)};
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const today=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())};
+const fD=(t,o)=>new Date(t).toLocaleDateString(undefined,Object.assign({month:'short',day:'numeric',timeZone:'UTC'},o));
+const fT=ms=>new Date(ms).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const uid=()=>Math.random().toString(36).slice(2,10);
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+
+const SIZES={4:['poppy seed',.1,0],5:['sesame seed',.2,0],6:['lentil',.6,0],7:['blueberry',1.3,0],8:['raspberry',1.6,1],9:['cherry',2.3,2],10:['strawberry',3.1,4],11:['fig',4.1,7],12:['lime',5.4,14],13:['lemon',7.4,23],14:['nectarine',8.7,43],15:['apple',10.1,70],16:['avocado',11.6,100],17:['pear',13,140],18:['bell pepper',14.2,190],19:['mango',15.3,240],20:['banana',25.6,300],21:['carrot',26.7,360],22:['papaya',27.8,430],23:['grapefruit',28.9,500],24:['cantaloupe',30,600],25:['cauliflower',34.6,660],26:['head of lettuce',35.6,760],27:['cabbage',36.6,875],28:['eggplant',37.6,1000],29:['butternut squash',38.6,1150],30:['coconut',39.9,1300],31:['pineapple',41.1,1500],32:['spaghetti squash',42.4,1700],33:['celery bunch',43.7,1900],34:['honeydew melon',45,2100],35:['head of romaine',46.2,2400],36:['crenshaw melon',47.4,2600],37:['bunch of chard',48.6,2900],38:['leek',49.8,3100],39:['small watermelon',50.7,3300],40:['pumpkin',51.2,3500]};
+const DEV=[[4,'Implantation is under way and the pregnancy hormone hCG is rising.'],[6,'The heart has started beating and the neural tube is forming.'],[8,'Arm and leg buds are growing; all the major organs have begun.'],[10,'From week 10 the embryo is called a fetus. Tiny fingers and toes are separating.'],[13,'Reflexes are starting and the kidneys are making urine.'],[16,'Facial expressions are possible and the skeleton is hardening.'],[20,'Many people first feel movement between 16 and 22 weeks. Hearing is developing.'],[24,'Regular sleep and wake cycles; the lungs start making surfactant.'],[28,'Eyes can open, and baby responds to light and sound.'],[32,'Putting on fat quickly. Bones are formed but still soft.'],[36,'Lungs are maturing, and many babies settle head-down.'],[42,'Babies are considered term from 37 weeks. Nearly time to meet.']];
+const SYM=['Nausea','Fatigue','Heartburn','Back pain','Swelling','Cravings','Headache','Insomnia','Cramps','Leg cramps'];
+const MOODS=['Great','Good','Okay','Tired','Rough'];
+const TABS=[['journal','Journal'],['weight','Weight'],['kicks','Kick counter'],['contractions','Contractions'],['appointments','Appointments'],['milestones','Milestones']];
+
+function sample(){
+ const T=today(),now=Date.now();
+ return {v:1,sample:true,mode:'due',lmp:iso(T-174*DAY),due:iso(T+109*DAY),cycle:28,unit:'lb',
+  journal:[{id:uid(),d:iso(T),mood:'Good',sym:['Back pain'],note:'Felt a run of hiccups after lunch. Walked 30 minutes.'},{id:uid(),d:iso(T-3*DAY),mood:'Tired',sym:['Fatigue','Insomnia'],note:'Slept badly, propped up on the wedge pillow.'},{id:uid(),d:iso(T-9*DAY),mood:'Great',sym:['Cravings'],note:'Nursery paint chosen: soft green.'},{id:uid(),d:iso(T-26*DAY),mood:'Good',sym:[],note:'Anatomy scan went well. Everything measuring on track.'}],
+  weight:[[120,62.0],[96,62.6],[72,63.6],[48,64.8],[24,65.9],[2,67.0]].map(([a,k])=>({id:uid(),d:iso(T-a*DAY),kg:k})),
+  kicks:[{id:uid(),start:now-26*36e5,end:now-26*36e5+22*6e4,count:10},{id:uid(),start:now-3*36e5,end:now-3*36e5+35*6e4,count:10}],
+  contr:[],
+  appts:[{id:uid(),d:iso(T-26*DAY),time:'09:30',t:'Anatomy scan',note:'Bring insurance card'},{id:uid(),d:iso(T+9*DAY),time:'08:00',t:'Glucose screening',note:'Ask about Tdap timing'},{id:uid(),d:iso(T+30*DAY),time:'14:15',t:'Routine checkup',note:''}],
+  kOn:null,cOn:null};
+}
+const Cap=window.Capacitor,native=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
+const plug=n=>native&&Cap.registerPlugin?Cap.registerPlugin(n):null;
+const Prefs=plug('Preferences'),Hap=plug('Haptics'),Notif=plug('LocalNotifications');
+const buzz=(k,v)=>{try{if(!Hap)return;k==='n'?Hap.notification({type:v}):Hap.impact({style:v})}catch(e){}};
+let S=null,ls=null,writing=false,pending=false,lastDel=null;
+try{ls=window.localStorage}catch(e){}
+
+function persist(){
+ const txt=JSON.stringify(S);
+ try{ls&&ls.setItem('ptrack',txt)}catch(e){}
+ if(!Prefs)return;
+ if(writing){pending=true;return}
+ writing=true;
+ Prefs.set({key:'ptrack',value:txt}).then(()=>{$('#save').textContent='Saved on this device'}).catch(e=>{$('#save').textContent='Couldn\'t save. Try again.';console.warn(e)}).finally(()=>{writing=false;if(pending){pending=false;persist()}});
+}
+let pt;function save(){clearTimeout(pt);pt=setTimeout(()=>{persist();schedule()},350)}
+
+// Local reminders: the evening before each appointment, an hour before it, and the morning each new week starts.
+let schedT;
+function schedule(){clearTimeout(schedT);schedT=setTimeout(doSchedule,800)}
+async function doSchedule(){
+ if(!Notif)return;
+ try{
+  const p=await Notif.getPending();const old=(p&&p.notifications||[]).map(n=>({id:n.id}));
+  if(old.length)await Notif.cancel({notifications:old});
+  if(!S.remind||S.sample)return;
+  const now=Date.now(),list=[];let id=1;
+  const local=(iso,h,m)=>{const[y,mo,d]=iso.split('-').map(Number);return new Date(y,mo-1,d,h,m)};
+  for(const a of S.appts){
+   const ev=a.time?local(a.d,+a.time.slice(0,2),+a.time.slice(3,5)):local(a.d,9,0);
+   const eve=local(a.d,19,0);eve.setDate(eve.getDate()-1);
+   if(eve>now)list.push({id:id++,title:'Tomorrow: '+a.t,body:(a.time?'At '+ev.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. ':'')+(a.note||''),schedule:{at:eve}});
+   if(a.time&&ev-36e5>now)list.push({id:id++,title:a.t+' in 1 hour',body:a.note||'',schedule:{at:new Date(ev-36e5)}});
+  }
+  const e=edd();
+  if(e!=null){for(let w=5;w<=42&&list.length<60;w++){const t=e-(280-w*7)*DAY,dt=new Date(t);const at=new Date(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate(),9,0);if(at<=now)continue;const sz=SIZES[w];
+   list.push({id:1000+w,title:`You're ${w} weeks today`,body:w>=40?'Your due date week. Check in with your provider about next steps.':sz?`Baby is about the size of a ${sz[0]}.`:'A new week has started.',schedule:{at}})}}
+  if(list.length)await Notif.schedule({notifications:list.slice(0,60)});
+ }catch(err){console.warn('reminders',err)}
+}
+async function setRemind(on){
+ if(on&&Notif){try{let p=await Notif.checkPermissions();if(p.display!=='granted')p=await Notif.requestPermissions();if(p.display!=='granted'){on=false;$('#remind').checked=false;toast('Allow notifications in Settings to get reminders')}}catch(e){on=false;$('#remind').checked=false}}
+ S.remind=on;save()}
+
+const lmpEdd=()=>S.lmp?pd(S.lmp)+(280+((+S.cycle||28)-28))*DAY:null;
+function edd(){if(S.due)return pd(S.due);return lmpEdd()}
+const needDates=()=>!S.sample&&(!S.lmp||!S.due);
+function gaAt(t){const e=edd();return e==null?null:Math.round(280-(e-t)/DAY)}
+const wd=d=>d==null?'':Math.floor(d/7)+'w '+(d%7)+'d';
+
+function arc(a0,a1,r0,r1){const p=(a,r)=>[100+r*Math.sin(a),100-r*Math.cos(a)].map(v=>v.toFixed(2)).join(' ');const l=a1-a0>Math.PI?1:0;return `M${p(a0,r1)}A${r1} ${r1} 0 ${l} 1 ${p(a1,r1)}L${p(a1,r0)}A${r0} ${r0} 0 ${l} 0 ${p(a0,r0)}Z`}
+function hero(){
+ const ga=gaAt(today()),e=edd();
+ const nd=needDates();$('#sampleBar').hidden=!S.sample&&!nd;$('#sampleT').textContent=nd?'Add both your last period and your due date so your weeks are accurate.':"You're looking at sample data. Set your own dates to start your record.";$('#fresh').textContent=nd?'Add dates':'Start my own';
+ const ck=$('#check');if(S.lmp&&S.due){const diff=Math.round((pd(S.due)-lmpEdd())/DAY),a=Math.abs(diff);ck.hidden=false;ck.className='check'+(a>7?' warn':'');ck.textContent=a===0?'Your due date matches your last period exactly.':`Your last period points to ${fD(lmpEdd(),{year:'numeric'})}, ${a} day${a===1?'':'s'} ${diff>0?'earlier':'later'} than your due date.`+(a>7?' That gap is large; double-check both dates with your provider.':' Within the normal range.')}else ck.hidden=true;
+ const w=ga==null?0:Math.floor(ga/7),cols=['#ffd9c7','#ffb394','#ff8d7a'];
+ let h='';const step=2*Math.PI/40,gap=.022;
+ for(let i=0;i<40;i++){const tri=i<13?0:i<27?1:2;const done=ga!=null&&i<w,cur=i===w;
+  h+=`<path d="${arc(i*step+gap,(i+1)*step-gap,cur?66:70,cur?96:92)}" fill="${done?cols[tri]:cur?'#ffffff':'rgba(255,255,255,.14)'}" class="${cur?'cur':''}"/>`}
+ [[13,'14'],[27,'28']].forEach(([i,l])=>{const a=i*step;h+=`<line x1="${(100+64*Math.sin(a)).toFixed(1)}" y1="${(100-64*Math.cos(a)).toFixed(1)}" x2="${(100+98*Math.sin(a)).toFixed(1)}" y2="${(100-98*Math.cos(a)).toFixed(1)}" stroke="rgba(255,255,255,.55)" stroke-width="1"/>`});
+ $('#ringSvg').innerHTML=h;
+ if(ga==null){$('#wk').textContent='–';$('#wkSub').textContent='Set your dates';return}
+ $('#wk').textContent=`${w}w ${ga%7}d`;
+ $('#wkSub').textContent=ga<0?'Not yet started':ga>280?`${ga-280} days past due`:`week ${Math.min(w+1,42)} of 40`;
+ $('#dueOut').textContent=fD(e,{year:'numeric'});
+ const togo=Math.round((e-today())/DAY);$('#togo').textContent=togo>=0?togo:'Due';
+ $('#pct').textContent=Math.max(0,Math.min(100,Math.round(ga/2.8)))+'%';
+ [[0,91],[91,189],[189,280]].forEach(([a,b],i)=>{$('#tri').children[i].firstChild.style.width=Math.max(0,Math.min(100,(ga-a)/(b-a)*100))+'%'});
+ const sz=SIZES[Math.min(40,w)];
+ if(sz){$('#sizeH').textContent='About the size of a '+sz[0];$('#sizeP').textContent=`Around ${sz[1]} cm long`+(sz[2]?` and ${sz[2]>=1000?(sz[2]/1000).toFixed(1)+' kg':sz[2]+' g'} (${sz[2]>=454?(sz[2]/453.6).toFixed(1)+' lb':(sz[2]/28.35).toFixed(1)+' oz'})`:'')+(w>=20?', head to heel':', crown to rump')}
+ else{$('#sizeH').textContent='Too early to measure';$('#sizeP').textContent='Ovulation and conception happen around week 2.'}
+ const r=Math.max(10,Math.min(26,8+w*.45));
+ $('#fruit').innerHTML=`<circle cx="32" cy="34" r="${r}" fill="#ffb394"/><path d="M${32-r*.55} ${34-r*.35}a${r*.7} ${r*.7} 0 0 1 ${r*.55} ${-r*.45}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><path d="M32 ${34-r}q4 -8 10 -8q-2 7 -10 8" fill="#86d3bd"/>`;
+ $('#devNote').textContent=(DEV.find(([m])=>w<=m)||DEV[DEV.length-1])[1];
+}
+
+const view=()=>{const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:'journal'};
+function tabs(){const v=view();$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${k===v}" data-tab="${k}">${l}</button>`).join('')}
+const wkTag=d=>{const g=gaAt(pd(d));return g!=null&&g>=0&&g<=300?wd(g):''};
+const W=kg=>S.unit==='lb'?kg*2.20462:kg;
+
+function render(){tabs();const v=view();const f={journal,weight,kicks,contractions,appointments,milestones}[v];$('#view').innerHTML=f();if(v==='weight')chart()}
+
+let jq='',jsym=[];
+function journal(){
+ const items=S.journal.filter(j=>!jq||(j.note+' '+j.sym.join(' ')+' '+j.mood).toLowerCase().includes(jq)).sort((a,b)=>b.d.localeCompare(a.d));
+ return `<div class="two"><form class="panel" id="jForm" style="display:grid;gap:14px"><h2 style="font-size:26px;margin:0">How are you today?</h2>
+ <div class="row"><label>Date<input type="date" id="jD" value="${iso(today())}" required></label><label>Mood<select id="jM">${MOODS.map(m=>`<option>${m}</option>`).join('')}</select></label></div>
+ <div><label style="margin-bottom:6px">Symptoms</label><div class="chips">${SYM.map(s=>`<button type="button" class="chip" data-sym="${s}" aria-pressed="${jsym.includes(s)}">${s}</button>`).join('')}</div></div>
+ <label>Notes<textarea id="jN" placeholder="Cravings, movements, questions for your next visit"></textarea></label><button class="btn pri" type="submit">Add entry</button></form>
+ <div><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:26px;margin:0">${S.journal.length} ${S.journal.length===1?'entry':'entries'}</h2><input type="search" id="jQ" placeholder="Search notes" value="${esc(jq)}" aria-label="Search notes"></div>
+ ${items.length?`<ul class="list">${items.map(j=>`<li class="item"><div><h4>${esc(fD(pd(j.d),{weekday:'short'}))} · ${esc(j.mood)}</h4><div class="meta">${esc(wkTag(j.d))}</div></div><button class="x" data-del="journal" data-id="${esc(j.id)}" aria-label="Delete entry">×</button>${j.sym.length?`<div style="grid-column:1/-1">${j.sym.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>`:''}${j.note?`<p>${esc(j.note)}</p>`:''}</li>`).join('')}</ul>`:`<div class="empty">${jq?'No entries match.':'No journal entries yet. Add how you feel today.'}</div>`}</div></div>`}
+
+function weight(){
+ const ws=[...S.weight].sort((a,b)=>a.d.localeCompare(b.d)),u=S.unit;
+ const gain=ws.length>1?W(ws[ws.length-1].kg)-W(ws[0].kg):null;
+ return `<div class="two"><form class="panel" id="wForm" style="display:grid;gap:14px;align-content:start"><h2 style="font-size:26px;margin:0">Log weight</h2><div class="row"><label>Date<input type="date" id="wD" value="${iso(today())}" required></label><label>Weight (${u})<input type="number" step="0.1" min="20" max="700" id="wV" required style="width:8em"></label></div><button class="btn pri" type="submit">Add</button>
+ ${gain!=null?`<p style="margin:0"><span class="serif" style="font-size:40px">${gain>=0?'+':''}${gain.toFixed(1)} ${u}</span><br><span class="note">since your first entry on ${esc(fD(pd(ws[0].d)))}</span></p>`:''}
+ <p class="note" style="margin:0">Healthy gain depends on your starting weight; your provider can give you a target range.</p></form>
+ <div>${ws.length?`<div class="fig" id="wFig"><svg id="wSvg"></svg></div><div class="scroll" style="margin-top:16px"><table><thead><tr><th>Date</th><th>Week</th><th class="n">Weight</th><th class="n">Change</th><th></th></tr></thead><tbody>${ws.slice().reverse().map((w,i,a)=>`<tr><td>${esc(fD(pd(w.d)))}</td><td>${esc(wkTag(w.d))}</td><td class="n">${W(w.kg).toFixed(1)} ${u}</td><td class="n">${a[i+1]?((W(w.kg)-W(a[i+1].kg))>=0?'+':'')+(W(w.kg)-W(a[i+1].kg)).toFixed(1):''}</td><td><button class="x" data-del="weight" data-id="${esc(w.id)}" aria-label="Delete">×</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No weights logged yet.</div>'}</div></div>`}
+
+let ro=null;
+function chart(){
+ const s=$('#wSvg');if(!s)return;
+ const draw=()=>{const Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;const ws=[...S.weight].sort((a,b)=>a.d.localeCompare(b.d));const L=44,R=Wd<520?20:60,T=20,B=34;
+  const xs=ws.map(w=>pd(w.d)),ys=ws.map(w=>W(w.kg));let x0=Math.min(...xs),x1=Math.max(...xs);if(x0===x1){x0-=7*DAY;x1+=7*DAY}
+  let y0=Math.floor(Math.min(...ys)-2),y1=Math.ceil(Math.max(...ys)+2);const X=t=>L+(t-x0)/(x1-x0)*(Wd-L-R),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+  const st=Math.max(1,Math.ceil((y1-y0)/4));let g='';for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st)g+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="var(--mute)">${v}</text>`;
+  const pts=ws.map((w,i)=>[X(xs[i]),Y(ys[i])]);
+  g+=`<path d="M${pts.map(p=>p.join(' ')).join('L')}L${pts[pts.length-1][0]} ${H-B}L${pts[0][0]} ${H-B}Z" fill="var(--peach)" opacity=".7"/><path d="M${pts.map(p=>p.join(' ')).join('L')}" fill="none" stroke="var(--berry)" stroke-width="3" stroke-linejoin="round"/>`;
+  g+=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--berry)"/>`).join('');
+  const lp=pts[pts.length-1];g+=`<text x="${Wd<520?lp[0]-6:lp[0]+8}" y="${lp[1]-10}" text-anchor="${Wd<520?'end':'start'}" font-size="14" font-weight="700" fill="var(--berry)">${ys[ys.length-1].toFixed(1)} ${S.unit}</text>`;
+  const n=Wd<520?2:4;for(let i=0;i<=n;i++){const t=x0+(x1-x0)*i/n;g+=`<text x="${X(t)}" y="${H-10}" text-anchor="${i===0?'start':i===n?'end':'middle'}" font-size="13" fill="var(--mute)">${esc(fD(t))}</text>`}
+  s.innerHTML=g};
+ if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(s);
+}
+
+function kicks(){
+ const k=S.kOn,secs=k?(Date.now()-k.start)/1000:0;
+ return `<div class="two"><div class="panel big"><h2 style="font-size:26px;margin:0">${k?'Tap for every movement':'Count movements'}</h2>
+ ${k?`<button class="tap on" id="kTap">${k.count}<small>of 10 · tap</small></button><div class="serif" style="font-size:28px" id="kTime">${mmss(secs)}</div><div class="row" style="justify-content:center"><button class="btn" id="kUndo">−1</button><button class="btn pri" id="kDone">Finish session</button><button class="btn" id="kCancel">Cancel</button></div>`
+ :`<button class="tap" id="kStart">Start<small>pick a calm time</small></button>`}
+ <p class="note" style="margin:0;max-width:34em">A common approach is timing how long it takes to feel 10 movements, usually from about 28 weeks. If movements slow down or change, call your provider or maternity unit right away rather than waiting.</p></div>
+ <div><h2 style="font-size:26px;margin:0 0 12px">Past sessions</h2>${S.kicks.length?`<div class="scroll"><table><thead><tr><th>Date</th><th>Started</th><th class="n">Movements</th><th class="n">Time taken</th><th></th></tr></thead><tbody>${[...S.kicks].sort((a,b)=>b.start-a.start).map(s=>`<tr><td>${esc(new Date(s.start).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</td><td>${esc(fT(s.start))}</td><td class="n">${s.count}</td><td class="n">${Math.max(1,Math.round((s.end-s.start)/6e4))} min</td><td><button class="x" data-del="kicks" data-id="${esc(s.id)}" aria-label="Delete">×</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No sessions yet.</div>'}</div></div>`}
+
+function contractions(){
+ const c=S.cOn,list=[...S.contr].sort((a,b)=>b.s-a.s),hr=list.filter(x=>x.s>Date.now()-36e5);
+ let avgD=null,avgI=null;if(hr.length){avgD=hr.reduce((a,x)=>a+(x.e-x.s),0)/hr.length/1000}if(hr.length>1){avgI=(hr[0].s-hr[hr.length-1].s)/(hr.length-1)/1000}
+ return `<div class="two"><div class="panel big"><h2 style="font-size:26px;margin:0">${c?'Contraction in progress':'Contraction timer'}</h2>
+ <button class="tap ${c?'on':''}" id="cBtn">${c?`<span id="cTime">${mmss((Date.now()-c)/1000)}</span><small>tap when it ends</small>`:'Start<small>tap when it begins</small>'}</button>
+ <div class="stats" style="width:100%;color:var(--ink)"><div class="stat" style="border-color:var(--line)"><small>Last hour</small><strong>${hr.length}</strong></div><div class="stat" style="border-color:var(--line)"><small>Avg length</small><strong>${avgD!=null?mmss(avgD):'–'}</strong></div><div class="stat" style="border-color:var(--line)"><small>Avg apart</small><strong>${avgI!=null?mmss(avgI):'–'}</strong></div></div>
+ <p class="note" style="margin:0;max-width:34em">Many providers use a 5-1-1 guide: about 5 minutes apart, lasting 1 minute, for 1 hour. Follow the plan your provider gave you, and call sooner for bleeding, leaking fluid or reduced movement.</p></div>
+ <div><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:26px;margin:0">Timed contractions</h2>${list.length?'<button class="btn sm" id="cClear">Clear all</button>':''}</div>
+ ${list.length?`<div class="scroll"><table><thead><tr><th>Started</th><th class="n">Length</th><th class="n">Since last</th><th></th></tr></thead><tbody>${list.map((x,i)=>`<tr><td>${esc(fT(x.s))}</td><td class="n">${mmss((x.e-x.s)/1000)}</td><td class="n">${list[i+1]?mmss((x.s-list[i+1].s)/1000):'–'}</td><td><button class="x" data-del="contr" data-id="${esc(x.id)}" aria-label="Delete">×</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nothing timed yet. Tap Start when a contraction begins.</div>'}</div></div>`}
+
+function appointments(){
+ const T=iso(today()),a=[...S.appts].sort((x,y)=>(x.d+x.time).localeCompare(y.d+y.time)),up=a.filter(x=>x.d>=T),past=a.filter(x=>x.d<T).reverse();
+ const li=x=>`<li class="item"${x.d<T?' style="opacity:.7"':''}><div><h4>${esc(x.t)}</h4><div class="meta">${esc(fD(pd(x.d),{weekday:'short',year:'numeric'}))}${x.time?' · '+esc(new Date('2000-01-01T'+x.time).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})):''}${wkTag(x.d)?' · '+esc(wkTag(x.d)):''}</div></div><button class="x" data-del="appts" data-id="${esc(x.id)}" aria-label="Delete">×</button>${x.note?`<p>${esc(x.note)}</p>`:''}</li>`;
+ return `<div class="two"><form class="panel" id="aForm" style="display:grid;gap:14px;align-content:start"><h2 style="font-size:26px;margin:0">Add appointment</h2><label>What<input id="aT" required placeholder="e.g. Growth scan"></label><div class="row"><label>Date<input type="date" id="aD" required></label><label>Time<input type="time" id="aTm"></label></div><label>Notes<textarea id="aN" placeholder="Questions to ask, things to bring"></textarea></label><button class="btn pri" type="submit">Add</button></form>
+ <div><h2 style="font-size:26px;margin:0 0 12px">Coming up</h2>${up.length?`<ul class="list">${up.map(li).join('')}</ul>`:'<div class="empty">No upcoming appointments.</div>'}${past.length?`<h2 style="font-size:22px;margin:24px 0 12px">Past</h2><ul class="list">${past.map(li).join('')}</ul>`:''}</div></div>`}
+
+function milestones(){
+ const e=edd();if(e==null)return '<div class="empty">Set your dates to see your milestones.</div>';
+ const ga=gaAt(today()),at=d=>e-(280-d)*DAY;
+ const M=[[28,null,'Positive test window','hCG is usually detectable by a home test around now.'],[56,70,'First prenatal visit','Often between 8 and 10 weeks; dating ultrasound may be offered.'],[70,97,'First-trimester screening','Blood screening (such as NIPT) from 10 weeks; nuchal scan 11 to 14 weeks.'],[98,null,'Second trimester begins','Nausea often eases around now.'],[126,154,'Anatomy scan','Detailed ultrasound, usually 18 to 22 weeks.'],[168,196,'Glucose screening','Gestational diabetes test, usually 24 to 28 weeks.'],[189,252,'Tdap vaccine window','Recommended during each pregnancy, ideally 27 to 36 weeks.'],[196,null,'Third trimester begins','Visits usually become every two weeks.'],[252,265,'Group B strep test','Swab usually done at 36 to 37 weeks.'],[259,null,'Early term','Baby is considered early term from 37 weeks.'],[273,null,'Full term','39 weeks.'],[280,null,'Due date','Only a small share of babies arrive on the exact day.']];
+ return `<h2 style="font-size:26px;margin:0 0 6px">Your timeline</h2><p class="note" style="margin:0 0 12px">Typical US schedule; your care team may differ.</p><ul class="list ms">${M.map(([a,b,t,p])=>{const st=ga>(b??a)?'done':ga>=a&&ga<=(b??a+6)?'now':'';return `<li class="${st}"><span class="when">${esc(fD(at(a)))}${b?' – '+esc(fD(at(b))):''}</span><div><h4>${t}${st==='now'?' · now':''}</h4><p>${p}</p></div></li>`}).join('')}</ul>`}
+
+function toast(t){$('#toastT').textContent=t;$('#toast').classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>$('#toast').classList.remove('show'),6000)}
+function dropSample(){if(S.sample){S.sample=false}}
+
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.tab){location.hash=b.dataset.tab;return}
+ if(b.dataset.sym){const s=b.dataset.sym;jsym=jsym.includes(s)?jsym.filter(x=>x!==s):[...jsym,s];b.setAttribute('aria-pressed',jsym.includes(s));return}
+ if(b.dataset.del){const k=b.dataset.del,i=S[k].findIndex(x=>x.id===b.dataset.id);if(i<0)return;lastDel={k,item:S[k][i],i};S[k].splice(i,1);save();render();toast('Deleted');return}
+ const id=b.id;
+ if(id==='undo'&&lastDel){if(lastDel.all)S[lastDel.k]=lastDel.all;else S[lastDel.k].splice(lastDel.i,0,lastDel.item);lastDel=null;save();render();$('#toast').classList.remove('show')}
+ if(id==='editDates')openDates();
+ if(id==='fresh'&&needDates()){openDates(true);return}
+ if(id==='fresh'){S={v:1,sample:false,mode:'due',lmp:'',due:'',cycle:28,unit:S.unit||'lb',journal:[],weight:[],kicks:[],contr:[],appts:[],kOn:null,cOn:null};save();hero();render();openDates(true)}
+ if(id==='kStart'){buzz('i','LIGHT');S.kOn={start:Date.now(),count:0};save();render()}
+ if(id==='kTap'){S.kOn.count++;buzz('i',S.kOn.count>=10?'MEDIUM':'LIGHT');if(S.kOn.count>=10){finishK();buzz('n','SUCCESS');toast('10 movements counted')}else{save();b.firstChild.textContent=S.kOn.count}}
+ if(id==='kUndo'&&S.kOn.count>0){S.kOn.count--;save();render()}
+ if(id==='kDone')finishK();
+ if(id==='kCancel'){S.kOn=null;save();render()}
+ if(id==='cBtn'){buzz('i','MEDIUM');if(S.cOn){S.contr.push({id:uid(),s:S.cOn,e:Date.now()});S.cOn=null}else S.cOn=Date.now();save();render()}
+ if(id==='cClear'){lastDel={k:'contr',all:S.contr};S.contr=[];save();render();toast('Cleared')}
+});
+function finishK(){const k=S.kOn;if(k&&k.count){S.kicks.push({id:uid(),start:k.start,end:Date.now(),count:k.count})}S.kOn=null;save();render()}
+
+document.addEventListener('submit',ev=>{
+ ev.preventDefault();const f=ev.target.id;
+ if(f==='datesForm'){if(applyDates())$('#datesPanel').hidden=true}
+ if(f==='jForm'){S.journal.push({id:uid(),d:$('#jD').value,mood:$('#jM').value,sym:jsym,note:$('#jN').value.trim()});jsym=[];save();render()}
+ if(f==='wForm'){const v=+$('#wV').value;if(!v)return;S.weight.push({id:uid(),d:$('#wD').value,kg:S.unit==='lb'?v/2.20462:v});save();render()}
+ if(f==='aForm'){S.appts.push({id:uid(),t:$('#aT').value.trim(),d:$('#aD').value,time:$('#aTm').value,note:$('#aN').value.trim()});save();render()}
+});
+document.addEventListener('input',ev=>{if(ev.target.id==='jQ'){jq=ev.target.value.toLowerCase();const p=ev.target.selectionStart;render();const q=$('#jQ');q.focus();q.setSelectionRange(p,p)}});
+function applyDates(){
+ const l=$('#lmp').value,d=$('#due').value,e=$('#dErr');let msg='',warn='';
+ if(!l||!d)msg='Enter both dates.';else{const gap=Math.round((pd(d)-pd(l))/DAY);if(gap<=0)msg='Your due date has to be after your last period.';else if(gap<250||gap>310)warn=`These dates are ${gap} days apart; a pregnancy is usually about 280. Weeks are counted from your due date, so double-check it.`}
+ e.textContent=msg||warn;e.hidden=!(msg||warn);e.classList.toggle('warnmsg',!msg&&!!warn);
+ if(msg)return false;
+ const changed=S.lmp!==l||S.due!==d||S.cycle!==(+$('#cycle').value||28)||S.unit!==$('#unit').value;
+ S.mode='due';S.lmp=l;S.due=d;S.cycle=+$('#cycle').value||28;S.unit=$('#unit').value;
+ if(changed||S.sample){dropSample();save();hero();render()}
+ return true}
+$('#remind').addEventListener('change',e=>setRemind(e.target.checked));
+['lmp','due','cycle','unit'].forEach(k=>{const el=$('#'+k);el.addEventListener('change',applyDates);el.addEventListener('input',()=>{if(el.type==='date'&&el.value)applyDates()})});
+function openDates(force){const p=$('#datesPanel');p.hidden=force?false:!p.hidden;$('#lmp').value=S.lmp||'';$('#due').value=S.due||'';$('#cycle').value=S.cycle||28;$('#unit').value=S.unit;$('#remind').checked=!!S.remind;$('#remind').closest('label').hidden=!Notif;$('#dErr').hidden=true}
+
+setInterval(()=>{if(!S)return;if(S.kOn&&$('#kTime'))$('#kTime').textContent=mmss((Date.now()-S.kOn.start)/1000);if(S.cOn&&$('#cTime'))$('#cTime').textContent=mmss((Date.now()-S.cOn)/1000)},1000);
+window.addEventListener('hashchange',render);
+(async()=>{
+ let txt=null;
+ try{if(Prefs){const r=await Prefs.get({key:'ptrack'});txt=r&&r.value}}catch(e){}
+ if(!txt){try{txt=ls&&ls.getItem('ptrack')}catch(e){}}
+ try{S=JSON.parse(txt||'null')}catch(e){S=null}
+ if(!S||!S.v)S=sample();
+ for(const k of ['journal','weight','kicks','contr','appts'])if(!Array.isArray(S[k]))S[k]=[];
+ hero();render();if(needDates())openDates(true);
+ if(native){document.addEventListener('visibilitychange',()=>{if(!document.hidden){hero();if(view()==='milestones')render()}})}
+})();
+}
+</script>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
