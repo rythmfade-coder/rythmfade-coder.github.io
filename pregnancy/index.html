@@ -136,6 +136,7 @@ footer{font-size:13px;color:var(--mute)}
  <div class="wrap">
   <div class="top"><h1>Pregnancy Tracker</h1><div class="row" style="align-items:center"><span class="save" id="save">Saved on this device</span><button class="btn ghost sm" id="editDates">Edit dates</button></div></div>
   <div class="sample" id="sampleBar" hidden><span id="sampleT">You're looking at sample data. Set your own dates to start your record.</span><button class="btn sm" id="fresh">Start my own</button></div>
+  <div class="sample install" id="installBar" hidden><span id="installT"></span><span class="row" style="gap:8px"><button class="btn sm pri" id="installBtn" hidden>Install app</button><button class="btn sm" id="installX">Not now</button></span></div>
   <div class="panel dates" id="datesPanel" hidden>
    <form id="datesForm" class="row">
     <label>First day of last period *<input type="date" id="lmp" required></label>
@@ -407,6 +408,20 @@ window.addEventListener('hashchange',render);
 </script>
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(()=>{
+ const bar=document.getElementById('installBar'),t=document.getElementById('installT'),btn=document.getElementById('installBtn');
+ const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ let dismissed=false;try{dismissed=localStorage.getItem('installDismissed')==='1'}catch(e){}
+ if(standalone||dismissed)return;
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const safari=ios&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(ua);
+ if(ios){t.textContent=safari?'Install this app: tap the Share button below, then "Add to Home Screen". Your entries only stay safe in the installed app.':'To install this app on iPhone, open this page in Safari, then tap Share and "Add to Home Screen".';bar.hidden=false}
+ let ev=null;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;t.textContent='Install Pregnancy Tracker as an app on this device.';btn.hidden=false;bar.hidden=false});
+ btn.addEventListener('click',async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(e){}ev=null;bar.hidden=true});
+ addEventListener('appinstalled',()=>{bar.hidden=true});
+ document.getElementById('installX').addEventListener('click',()=>{bar.hidden=true;try{localStorage.setItem('installDismissed','1')}catch(e){}});
+})();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 </script>
 </body>
